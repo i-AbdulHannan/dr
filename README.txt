@@ -34,3 +34,6 @@ It makes only YOUR browser think the unlock time is 2 minutes from your first tr
   ?test=0.5 = 30 seconds, ?test=10 = 10 minutes.
 To go back to the real lock:  https://madam.vercel.app/?forget=1&test=off
 The real time (Monday 7 Dec, 12 PM Pakistan) is inside api/gate.js and is not touched by test mode.
+
+NOTE: all libraries (three, gsap, lenis, confetti) are now inside public/lib, so nothing depends on outside servers.
+When updating GitHub, upload EVERYTHING from this folder again (api, public incl. public/lib, README, dev-server.js, package.json, vercel.json).

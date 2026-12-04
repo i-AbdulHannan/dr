@@ -3,7 +3,7 @@
 // Test the opened page: UNLOCK_AT=2020-01-01T00:00:00Z node dev-server.js
 const http = require('http'), fs = require('fs'), path = require('path');
 const gate = require('./api/gate.js');
-const types = { '.html': 'text/html; charset=utf-8', '.mp4': 'video/mp4' };
+const types = { '.html': 'text/html; charset=utf-8', '.mp4': 'video/mp4', '.js': 'text/javascript' };
 http.createServer((q, s) => {
   if (q.url.startsWith('/api/gate')) return gate(q, s);
   let u = q.url.split('?')[0]; if (u === '/') u = '/index.html';
