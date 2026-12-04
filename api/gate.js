@@ -14,6 +14,18 @@ function readBody(req) {
   });
 }
 
+// Optional phone notification: set NTFY_TOPIC in Vercel (see README). Does nothing if not set.
+async function notify(msg) {
+  const t = process.env.NTFY_TOPIC;
+  if (!t) return;
+  try {
+    const c = new AbortController(); const id = setTimeout(() => c.abort(), 1500);
+    await fetch('https://ntfy.sh/' + encodeURIComponent(t), { method: 'POST', body: msg, signal: c.signal });
+    clearTimeout(id);
+  } catch (e) {}
+}
+const pk = (ms) => new Date(ms).toLocaleString('en-GB', { timeZone: 'Asia/Karachi' });
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Type', 'application/json');
@@ -29,6 +41,10 @@ module.exports = async (req, res) => {
     return res.end(JSON.stringify({ ok: false }));
   }
   const now = Date.now(); // the server clock decides, never the phone
-  if (now < UNLOCK_AT) return res.end(JSON.stringify({ ok: true, open: false, now, unlockAt: UNLOCK_AT }));
+  if (now < UNLOCK_AT) {
+    if (b.manual) await notify('She entered the info. Countdown started. ' + pk(now));
+    return res.end(JSON.stringify({ ok: true, open: false, now, unlockAt: UNLOCK_AT }));
+  }
+  await notify('Gift page OPENED. ' + pk(now));
   return res.end(JSON.stringify({ ok: true, open: true, now, html: content.html }));
 };

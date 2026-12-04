@@ -154,26 +154,31 @@ var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia
 var creds=null,opened=false,wt=null,rt=null,S={n:0,t:0,u:0},P={x:0,y:0};
 dob.addEventListener('input',function(){var d=dob.value.replace(/\D/g,'').slice(0,8),o=d;if(d.length>4)o=d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4);else if(d.length>2)o=d.slice(0,2)+'-'+d.slice(2);dob.value=o});
 ph.addEventListener('input',function(){ph.value=ph.value.replace(/\D/g,'').slice(0,4)});
+var KEY='mdm1';function save(c){try{localStorage.setItem(KEY,JSON.stringify({dob:c.dob,ph:c.ph}))}catch(e){}}function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}function forget(){try{localStorage.removeItem(KEY)}catch(e){}}
 function shake(t){err.textContent=t;var l=$('lb');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}
-function post(){return fetch('/api/gate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(creds),cache:'no-store'}).then(function(r){if(r.status===401)return{bad:true};if(r.status===404||r.status===405)return{nosrv:true};return r.json()})}
+function post(man){return fetch('/api/gate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dob:creds.dob,ph:creds.ph,manual:!!man}),cache:'no-store'}).then(function(r){if(r.status===401)return{bad:true};if(r.status===404||r.status===405)return{nosrv:true};return r.json()})}
 function sync(r){S.n=r.now;S.t=performance.now();S.u=r.unlockAt}
 function rem(){return S.u-(S.n+(performance.now()-S.t))}
 async function submit(){
 var d=dob.value.replace(/\D/g,''),p=ph.value;
 if(d.length<8||p.length<4){shake('Please fill in both.');return}
 creds={dob:d,ph:p};$('go').disabled=true;err.textContent='';
-var r;try{r=await post()}catch(e){$('go').disabled=false;return shake('Could not connect. Please try again.')}
+var r;try{r=await post(true)}catch(e){$('go').disabled=false;return shake('Could not connect. Please try again.')}
 $('go').disabled=false;
 if(r.nosrv)return shake('The server part is not running here. Open the live link, or use dev-server.js.');
 if(r.bad)return shake('That does not match. Try again.');
 if(!r||!r.ok)return shake('Something went wrong. Please try again.');
-handle(r)}
+save(creds);handle(r)}
 function handle(r){if(r.open)return go(r.html);sync(r);$('lock').style.display='none';$('wait').style.display='flex';tick();clearInterval(wt);wt=setInterval(tick,250);clearInterval(rt);rt=setInterval(resync,45000)}
 function pad(n){return String(n).padStart(2,'0')}
 function set(id,v){var e=$(id);if(e.textContent!==v){e.textContent=v;e.classList.remove('tk');void e.offsetWidth;e.classList.add('tk')}}
 function tick(){var t=Math.max(0,Math.floor(rem()/1000));set('d',pad(Math.floor(t/86400)));set('h',pad(Math.floor(t%86400/3600)));set('m',pad(Math.floor(t%3600/60)));set('s',pad(t%60));if(rem()<=0){clearInterval(wt);resync()}}
 function resync(){if(opened||!creds)return;post().then(function(r){if(r.open)go(r.html);else if(r.ok){sync(r);clearInterval(wt);wt=setInterval(tick,250)}}).catch(function(){})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&creds&&!opened&&$('wait').style.display==='flex')resync()});
+
+(function(){var sv=load();if(!sv||!sv.dob||!sv.ph)return;creds={dob:sv.dob,ph:sv.ph};var L=$('lock');L.style.display='none';
+function back(){creds=null;L.style.display='flex'}
+post().then(function(r){if(r.bad){forget();back()}else if(r.ok)handle(r);else back()}).catch(back)})();
 $('go').addEventListener('click',submit);
 [dob,ph].forEach(function(e){e.addEventListener('keydown',function(k){if(k.key==='Enter')submit()})});
 

@@ -24,3 +24,6 @@ TEST BEFORE THE REAL DAY
 EDITING
 - Words of the secret page: api/_content.js   (redeploy after editing)
 - Video: public/v-k7q3x9m2.mp4   (replace the file, keep the same name)
+
+RELOAD: after the right info is entered once, the device remembers it. Reloading keeps the countdown, and it opens by itself at the unlock time.
+OPTIONAL "tell me when she opens it": install the free ntfy app, pick a secret topic name, then add Environment Variable NTFY_TOPIC = that name in Vercel and redeploy.
