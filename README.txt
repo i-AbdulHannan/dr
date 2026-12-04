@@ -27,3 +27,10 @@ EDITING
 
 RELOAD: after the right info is entered once, the device remembers it. Reloading keeps the countdown, and it opens by itself at the unlock time.
 OPTIONAL "tell me when she opens it": install the free ntfy app, pick a secret topic name, then add Environment Variable NTFY_TOPIC = that name in Vercel and redeploy.
+
+OWNER TEST MODE (no Vercel settings needed)
+Open this on your own phone:  https://madam.vercel.app/?test=2&key=mdm-7Kq39xZ
+It makes only YOUR browser think the unlock time is 2 minutes from your first try. Enter the info, watch the countdown, reload, and it opens by itself.
+  ?test=0.5 = 30 seconds, ?test=10 = 10 minutes.
+To go back to the real lock:  https://madam.vercel.app/?forget=1&test=off
+The real time (Monday 7 Dec, 12 PM Pakistan) is inside api/gate.js and is not touched by test mode.
